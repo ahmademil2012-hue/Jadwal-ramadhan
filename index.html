@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 Ramadan 1448 H — Hitung Mundur & Jadwal Sholat</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(180deg, #0a0e27 0%, #1a1f3a 40%, #2d1b4e 100%);
+    overflow-x: hidden;
+    color: #f5e6c8;
+    position: relative;
+  }
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; background: #fff; border-radius: 50%;
+    animation: twinkle 3s infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  .moon {
+    position: fixed; top: 40px; right: 60px; width: 90px; height: 90px;
+    border-radius: 50%;
+    box-shadow: -18px 18px 0 0 #ffe9a8;
+    transform: rotate(-20deg);
+    animation: moonGlow 4s ease-in-out infinite;
+    z-index: 1;
+  }
+  @keyframes moonGlow {
+    0%, 100% { box-shadow: -18px 18px 0 0 #ffe9a8, 0 0 40px 5px rgba(255,233,168,0.3); }
+    50% { box-shadow: -18px 18px 0 0 #fff3c4, 0 0 60px 15px rgba(255,233,168,0.5); }
+  }
+  .lantern {
+    position: fixed; top: 0; width: 30px; height: 70px;
+    background: linear-gradient(180deg, #d4af37, #b8860b);
+    border-radius: 8px 8px 15px 15px;
+    box-shadow: 0 0 20px rgba(255, 200, 100, 0.8), inset 0 0 10px rgba(255,255,200,0.5);
+    animation: swing 3s ease-in-out infinite;
+    transform-origin: top center; z-index: 1;
+  }
+  .lantern::before {
+    content: ''; position: absolute; top: -30px; left: 50%;
+    transform: translateX(-50%); width: 2px; height: 30px; background: #b8860b;
+  }
+  .lantern::after {
+    content: ''; position: absolute; bottom: -8px; left: 50%;
+    transform: translateX(-50%); width: 10px; height: 10px;
+    background: #d4af37; border-radius: 50%; box-shadow: 0 0 15px #ffcc00;
+  }
+  .lantern.l1 { left: 8%; animation-delay: 0s; }
+  .lantern.l2 { left: 22%; animation-delay: 0.5s; height: 60px; }
+  .lantern.l3 { left: 80%; animation-delay: 1s; }
+  .lantern.l4 { left: 92%; animation-delay: 1.5s; height: 65px; }
+  @keyframes swing {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+  .container {
+    position: relative; z-index: 2; max-width: 800px;
+    margin: 0 auto; padding: 180px 20px 60px; text-align: center;
+  }
+  .arabic {
+    font-size: 2.2rem; color: #ffd97a;
+    text-shadow: 0 0 20px rgba(255,217,122,0.6);
+    margin-bottom: 20px;
+    font-family: 'Traditional Arabic', 'Amiri', serif;
+  }
+  h1 {
+    font-size: 3rem;
+    background: linear-gradient(90deg, #ffd97a, #ffe9a8, #d4af37);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 15px; letter-spacing: 1px;
+  }
+  .subtitle {
+    font-size: 1.1rem; color: #c9b89a;
+    margin-bottom: 40px; font-style: italic;
+  }
+  .countdown-box {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 217, 122, 0.3);
+    border-radius: 20px; padding: 30px 20px; margin-bottom: 40px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 0 40px rgba(255,217,122,0.05);
+  }
+  .countdown-box h2 {
+    font-size: 1.2rem; color: #ffd97a; margin-bottom: 20px; letter-spacing: 2px;
+  }
+  .countdown {
+    display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
+  }
+  .time-unit {
+    background: linear-gradient(180deg, rgba(212,175,55,0.25), rgba(212,175,55,0.05));
+    border: 1px solid rgba(255,217,122,0.4);
+    border-radius: 12px; padding: 15px 20px; min-width: 80px;
+  }
+  .time-unit .num {
+    font-size: 2rem; font-weight: bold; color: #ffe9a8;
+    display: block; text-shadow: 0 0 15px rgba(255,233,168,0.5);
+  }
+  .time-unit .label {
+    font-size: 0.75rem; color: #c9b89a;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .schedule {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 217, 122, 0.3);
+    border-radius: 20px; padding: 25px; margin-bottom: 30px;
+  }
+  .schedule h2 {
+    color: #ffd97a; margin-bottom: 5px; font-size: 1.3rem; letter-spacing: 1px;
+  }
+  .schedule .note {
+    font-size: 0.8rem; color: #a89b82; margin-bottom: 20px; font-style: italic;
+  }
+  .schedule-list { display: grid; gap: 12px; }
+  .schedule-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 18px; background: rgba(255, 217, 122, 0.08);
+    border-radius: 10px; border-left: 3px solid #d4af37; transition: all 0.3s;
+  }
+  .schedule-item:hover {
+    background: rgba(255, 217, 122, 0.15); transform: translateX(5px);
+  }
+  .schedule-item .name { color: #f5e6c8; font-weight: 500; }
+  .schedule-item .time { color: #ffd97a; font-weight: bold; }
+  .doa {
+    background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(45,27,78,0.3));
+    border: 1px solid rgba(255, 217, 122, 0.4);
+    border-radius: 20px; padding: 30px 25px;
+    font-style: italic; color: #e8d9b8;
+    line-height: 1.8; font-size: 1rem;
+  }
+  .doa .arabic-doa {
+    font-size: 1.3rem; color: #ffd97a;
+    font-family: 'Traditional Arabic', 'Amiri', serif;
+    display: block; margin-bottom: 15px;
+  }
+  footer {
+    text-align: center; padding: 30px 20px; color: #8a7d63;
+    font-size: 0.9rem; position: relative; z-index: 2;
+  }
+  @media (max-width: 600px) {
+    h1 { font-size: 2rem; }
+    .arabic { font-size: 1.5rem; }
+    .moon { width: 60px; height: 60px; top: 20px; right: 30px; box-shadow: -12px 12px 0 0 #ffe9a8; }
+    .container { padding-top: 130px; }
+    .time-unit { min-width: 65px; padding: 10px 12px; }
+    .time-unit .num { font-size: 1.4rem; }
+    .lantern { width: 20px; height: 50px; }
+    .lantern.l1 { left: 5%; } .lantern.l2 { left: 18%; }
+    .lantern.l3 { left: 78%; } .lantern.l4 { left: 90%; }
+  }
+</style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <div class="moon"></div>
+  <div class="lantern l1"></div>
+  <div class="lantern l2"></div>
+  <div class="lantern l3"></div>
+  <div class="lantern l4"></div>
+
+  <div class="container">
+    <div class="arabic">رمضان كريم</div>
+    <h1>Marhaban Ya Ramadan 1448 H</h1>
+    <p class="subtitle">Selamat datang bulan yang penuh berkah dan ampunan</p>
+
+    <div class="countdown-box">
+      <h2>⏳ MENUJU 1 RAMADAN 1448 H (8 FEBRUARI 2027)</h2>
+      <div class="countdown" id="countdown">
+        <div class="time-unit"><span class="num" id="days">--</span><span class="label">Hari</span></div>
+        <div class="time-unit"><span class="num" id="hours">--</span><span class="label">Jam</span></div>
+        <div class="time-unit"><span class="num" id="minutes">--</span><span class="label">Menit</span></div>
+        <div class="time-unit"><span class="num" id="seconds">--</span><span class="label">Detik</span></div>
+      </div>
+    </div>
+
+    <div class="schedule">
+      <h2>🕌 Jadwal Sholat Hari Pertama Puasa 1447 H</h2>
+      <p class="note">Sumber: Kemenag RI — Wilayah DKI Jakarta, Kamis 19 Februari 2026</p>
+      <div class="schedule-list">
+        <div class="schedule-item"><span class="name">Imsak</span><span class="time">04:31 WIB</span></div>
+        <div class="schedule-item"><span class="name">Subuh</span><span class="time">04:41 WIB</span></div>
+        <div class="schedule-item"><span class="name">Dzuhur</span><span class="time">12:10 WIB</span></div>
+        <div class="schedule-item"><span class="name">Ashar</span><span class="time">15:20 WIB</span></div>
+        <div class="schedule-item"><span class="name">Maghrib (Buka)</span><span class="time">18:18 WIB</span></div>
+        <div class="schedule-item"><span class="name">Isya</span><span class="time">19:28 WIB</span></div>
+      </div>
+    </div>
+
+    <div class="doa">
+      <span class="arabic-doa">اللَّهُمَّ بَارِكْ لَنَا فِي رَجَبَ وَشَعْبَانَ وَبَلِّغْنَا رَمَضَانَ</span>
+      "Ya Allah, berkahilah kami di bulan Rajab dan Sya'ban, dan sampaikanlah kami ke bulan Ramadan."
+    </div>
+  </div>
+
+  <footer>✨ Semoga Ramadan ini membawa keberkahan untuk kita semua ✨</footer>
+
+<script>
+  // Buat bintang
+  const starsContainer = document.getElementById('stars');
+  for (let i = 0; i < 100; i++) {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const size = Math.random() * 3 + 1;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = Math.random() * 3 + 's';
+    starsContainer.appendChild(star);
+  }
+
+  // ✅ TANGGAL RESMI: 1 Ramadan 1448 H = 8 Februari 2027 (Muhammadiyah/KHGT)
+  // Untuk versi pemerintah, tunggu sidang isbat (biasanya awal Feb 2027)
+  const targetDate = new Date('2027-02-08T00:00:00+07:00').getTime();
+
+  function updateCountdown() {
+    const now = new Date().getTime();
+    const diff = targetDate - now;
+
+    if (diff <= 0) {
+      document.getElementById('countdown').innerHTML =
+        '<div style="color:#ffd97a;font-size:1.3rem;padding:20px;">🌙 Selamat Menunaikan Ibadah Puasa Ramadan 1448 H 🌙</div>';
+      return;
+    }
+
+    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+    document.getElementById('days').textContent = String(d).padStart(2, '0');
+    document.getElementById('hours').textContent = String(h).padStart(2, '0');
+    document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+    document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>
