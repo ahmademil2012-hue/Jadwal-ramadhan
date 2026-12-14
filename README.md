@@ -1,2 +1,0 @@
-# Jadwal-ramadhan
-Adalah pokoknya
